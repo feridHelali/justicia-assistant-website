@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import Features from '../components/Features.astro';
+import HearingDemo from '../components/HearingDemo.astro';
+import ProductTour from '../components/ProductTour.astro';
+import Videos from '../components/Videos.astro';
+import Sections from '../components/Sections.astro';
+import Faq from '../components/Faq.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { faqs } from '../lib/faqs';
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })),
+};
+---
+<Base
+  title="مساعد القاضي — برنامج جدول الجلسة وملفات القضايا للمحاكم التونسية"
+  description="برنامج مكتبي للقاضي وكاتب الجلسة: رول الجلسة، التأخير F2 والحجز F3، ملفات القضايا، تسع وثائق رسمية PDF، لوحة قيادة. دون إنترنت، والبيانات على حاسوبك. تجربة مجانية 30 يوماً."
+  jsonLd={[faqLd]}
+>
+  <Nav />
+  <main id="contenu">
+    <Hero />
+    <Features />
+    <HearingDemo />
+    <ProductTour />
+    <Videos />
+    <Sections />
+    <Faq />
+    <section class="section feedback-cta" aria-labelledby="fb-title">
+      <div class="wrap box">
+        <div>
+          <h2 id="fb-title">رأيك يصنع الإصدار القادم</h2>
+          <p>ملاحظة، اقتراح، أو خلل وجدته؟ اكتب لنا في دقيقة.</p>
+        </div>
+        <a class="btn btn-primary btn-lg" href="/contact/"><Icon name="message" size={20} /> أرسل ملاحظاتك</a>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .box { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; background: var(--gold-tint); border: 1px solid #f1dfb5; border-radius: var(--radius-l); padding: clamp(22px, 4vw, 40px); }
+  .box p { color: var(--ink-2); }
+</style>

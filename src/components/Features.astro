@@ -1,0 +1,82 @@
+---
+import Icon from './Icon.astro';
+const facts = [
+  { value: '0', label: 'اتصال بالإنترنت مطلوب' },
+  { value: '30', label: 'يوماً تجربة مجانية كاملة' },
+  { value: '~150', label: 'محكمة تونسية جاهزة في البرنامج' },
+  { value: '9', label: 'وثائق رسمية للطباعة وPDF' },
+];
+const pains = [
+  { before: 'نسخ الرول باليد كل أسبوع، وإعادة كتابة القضايا المؤخرة في الدفتر.', after: 'الضغط على F2 يؤخر القضية ويدرجها آلياً في جلسة التاريخ المختار مع إجراء جديد مرقّم.' },
+  { before: 'قضايا محجوزة للمفاوضة تتجاوز أجل التصريح بالحكم دون انتباه.', after: 'لوحة القيادة تنبّه للقضايا المتجاوزة والتي يحل أجلها اليوم أو خلال أسبوع.' },
+  { before: 'إحصائيات شهرية تُعدّ يدوياً من الدفاتر.', after: 'وثيقة «إحصائيات النشاط»: المرسمة، المحكومة، المشطوبة، نسبة الفصل ومتوسط المدة — في ثوانٍ.' },
+  { before: 'ملفات متفرقة، وصعوبة إيجاد قضية بالاسم أو العدد.', after: 'بحث فوري لا تؤثر فيه الهمزات ولا التاء المربوطة، وبطاقة قضية كاملة بالأطراف والإجراءات.' },
+];
+const features = [
+  { icon: 'calendar', title: 'جدول الجلسة', text: 'إدراج القضايا، قرارات سريعة: التأخير F2 والحجز للمفاوضة F3، مع اقتراح تواريخ الجلسات القادمة حسب حمولتها.' },
+  { icon: 'folder', title: 'ملفات القضايا', text: 'بطاقة كاملة: الأطراف، المادة، الطور، الإجراءات المرقّمة، الجلسات والمهام.' },
+  { icon: 'printer', title: 'تسع وثائق رسمية', text: 'رول الجلسة، مخرجات الجلسة، القضايا المحجوزة، بطاقة القضية، جدول الأعمال، القضايا المعمّرة، الإحصائيات، الروزنامة، قائمة القضايا.' },
+  { icon: 'chart', title: 'لوحة القيادة', text: 'جلسة اليوم، الجلسات القادمة (14 يوماً) وحمولتها، آجال التصريح بالأحكام، المهام المتأخرة.' },
+  { icon: 'users', title: 'القاضي وكاتب الجلسة', text: 'حسابات بأدوار: المسؤول، القاضي، الكاتب. القرارات محفوظة للقاضي، وعدد المستخدمين غير محدود.' },
+  { icon: 'shield', title: 'نسخ احتياطي آلي', text: 'نسخة يومية تلقائية، فحص سلامة القاعدة، نسخ إلى مفتاح USB واسترجاع في دقيقة.' },
+];
+---
+<section class="facts" aria-label="أرقام">
+  <div class="wrap facts-grid">
+    {facts.map((f) => <div><strong class="ltr">{f.value}</strong><span>{f.label}</span></div>)}
+  </div>
+</section>
+
+<section class="section" id="features" aria-labelledby="features-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="rule" aria-hidden="true"></div>
+      <h2 id="features-title">من الدفتر الورقي إلى رول يُطبع بضغطة</h2>
+      <p>صُمّم البرنامج انطلاقاً من عمل القاضي اليومي في المحاكم التونسية: الجلسة، التأخير، الحجز، التصريح بالحكم.</p>
+    </div>
+
+    <div class="pains">
+      {pains.map((p) => (
+        <article>
+          <p class="before"><span>قبل</span>{p.before}</p>
+          <p class="after"><span>مع البرنامج</span>{p.after}</p>
+        </article>
+      ))}
+    </div>
+
+    <div class="features">
+      {features.map((f) => (
+        <article>
+          <span class="ic"><Icon name={f.icon} size={24} /></span>
+          <h3>{f.title}</h3>
+          <p>{f.text}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .facts { background: var(--slate); color: #e2e8f0; }
+  .facts-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding-block: 26px; }
+  .facts-grid div { display: grid; gap: 2px; text-align: center; }
+  .facts-grid strong { font: 700 2rem/1.1 var(--figures); color: #fff; }
+  .facts-grid span { font-size: var(--t-sm); color: #cbd5e1; }
+  @media (max-width: 700px) { .facts-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .pains { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 48px; }
+  .pains article { display: grid; border-radius: var(--radius-m); overflow: hidden; border: 1px solid var(--line-strong); background: var(--surface); }
+  .pains p { padding: 14px 18px; font-size: var(--t-sm); display: grid; gap: 4px; }
+  .pains span { font-size: var(--t-xs); font-weight: 700; }
+  .before { color: var(--muted); background: #fafafa; text-decoration: line-through; text-decoration-color: rgba(100, 116, 139, .35); }
+  .before span { text-decoration: none; color: var(--muted); }
+  .after { border-top: 1px dashed var(--line-strong); }
+  .after span { color: var(--green-deep); }
+
+  .features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .features article { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 22px; display: grid; gap: 8px; align-content: start; }
+  .ic { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-tint); color: var(--accent); }
+  .features p { color: var(--ink-2); font-size: var(--t-sm); }
+  @media (max-width: 900px) { .features { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pains { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .features { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+---
+<Base title="شكراً — مساعد القاضي" description="وصلتنا رسالتك." path="/merci/" noindex>
+  <Nav />
+  <main id="contenu" class="section">
+    <div class="wrap box">
+      <div class="rule" aria-hidden="true"></div>
+      <h1>شكراً، وصلتنا رسالتك</h1>
+      <p>سنقرؤها بعناية ونرد عليك على بريدك الإلكتروني في أقرب وقت.</p>
+      <p><a class="btn btn-primary" href="/">العودة إلى الصفحة الرئيسية</a></p>
+    </div>
+  </main>
+  <Footer />
+</Base>
+<style>
+  .box { display: grid; gap: 18px; justify-items: start; min-height: 40vh; align-content: center; }
+  h1 { font-size: var(--t-2xl); }
+</style>

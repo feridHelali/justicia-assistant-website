@@ -1,0 +1,130 @@
+---
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import Icon from '../../components/Icon.astro';
+import { weekdayNames } from '../../lib/dates.ts';
+const days = [1, 2, 3, 4, 5];
+---
+<Base
+  title="حساب تاريخ الجلسة القادمة — أداة مجانية | مساعد القاضي"
+  description="أداة مجانية: تاريخ الجلسة + مدة التأخير، ثم أقرب أيام الجلسات للدائرة مع استبعاد عطل نهاية الأسبوع والأعياد التونسية."
+  path="/tools/hearing-date/"
+>
+  <Nav />
+  <main id="contenu" class="section">
+    <div class="wrap grid">
+      <div class="intro">
+        <div class="rule" aria-hidden="true"></div>
+        <span class="badge"><Icon name="tool" size={14} /> أداة مجانية</span>
+        <h1>حساب تاريخ الجلسة القادمة</h1>
+        <p>أدخل تاريخ الجلسة ومدة التأخير وأيام انعقاد الدائرة: تقترح الأداة أقرب التواريخ الممكنة، وتستبعد عطل نهاية الأسبوع والأعياد الرسمية التونسية.</p>
+        <div class="note-box">
+          <Icon name="info" size={18} />
+          <p>أداة تنظيم فقط: <strong>لا تحسب الآجال الإجرائية القانونية</strong>. تواريخ الأعياد الدينية تقديرية إلى حين الإعلان الرسمي.</p>
+        </div>
+        <p class="muted">في البرنامج نفسه، يقترح «التأخير F2» التواريخ حسب حمولة جلساتك الفعلية.</p>
+      </div>
+
+      <form class="tool" data-tool>
+        <div class="row">
+          <div class="field">
+            <label for="t-start">تاريخ الجلسة</label>
+            <input class="input" type="date" id="t-start" required />
+          </div>
+          <div class="field">
+            <label for="t-amount">مدة التأخير</label>
+            <div class="inline">
+              <input class="input ltr" type="number" id="t-amount" min="0" max="365" value="4" required />
+              <select class="input" id="t-unit">
+                <option value="days">أيام</option>
+                <option value="weeks" selected>أسابيع</option>
+                <option value="months">أشهر</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <fieldset>
+          <legend>أيام انعقاد الدائرة</legend>
+          <div class="days">
+            {days.map((d) => <label class="day"><input type="checkbox" value={d} data-day /> {weekdayNames[d]}</label>)}
+          </div>
+          <span class="hint">بدون اختيار: كل أيام العمل.</span>
+        </fieldset>
+        <button class="btn btn-primary" type="submit"><Icon name="calendar" size={18} /> احسب</button>
+
+        <div class="result" data-result aria-live="polite" hidden>
+          <p class="earliest" data-earliest></p>
+          <ol data-proposals></ol>
+          <p class="warn" data-warn hidden>تنبيه: بعض التواريخ خارج السنوات التي أُدرجت أعيادها الدينية (2026–2027).</p>
+        </div>
+      </form>
+    </div>
+  </main>
+  <Footer />
+</Base>
+
+<script>
+  import { proposeHearingDates, type Unit } from '../../lib/hearingDate.ts';
+  import { longArabic } from '../../lib/dates.ts';
+
+  const form = document.querySelector<HTMLFormElement>('[data-tool]');
+  if (form) {
+    const start = form.querySelector<HTMLInputElement>('#t-start')!;
+    const now = new Date();
+    start.value = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())).toISOString().slice(0, 10);
+    const out = form.querySelector<HTMLElement>('[data-result]')!;
+    const list = form.querySelector<HTMLOListElement>('[data-proposals]')!;
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const amount = Number(form.querySelector<HTMLInputElement>('#t-amount')!.value);
+      const unit = form.querySelector<HTMLSelectElement>('#t-unit')!.value as Unit;
+      const days = [...form.querySelectorAll<HTMLInputElement>('[data-day]:checked')].map((c) => Number(c.value));
+      let r;
+      try { r = proposeHearingDates(start.value, amount, unit, days, 3); } catch { return; }
+      form.querySelector<HTMLElement>('[data-earliest]')!.textContent = `أقرب تاريخ بعد المدة: ${longArabic(r.earliest)}`;
+      list.replaceChildren();
+      r.proposals.forEach((p, i) => {
+        const li = document.createElement('li');
+        const strong = document.createElement('strong');
+        strong.textContent = longArabic(p.date);
+        li.append(strong);
+        if (i === 0) { const b = document.createElement('span'); b.className = 'best'; b.textContent = 'الأقرب'; li.append(b); }
+        for (const s of p.skipped) {
+          const sm = document.createElement('small');
+          sm.textContent = `تم تجاوز ${longArabic(s.date)}: ${s.reason}`;
+          li.append(sm);
+        }
+        list.append(li);
+      });
+      form.querySelector<HTMLElement>('[data-warn]')!.hidden = !r.outsideCoverage;
+      out.hidden = false;
+    });
+  }
+</script>
+
+<style>
+  .grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
+  .intro { display: grid; gap: 16px; justify-items: start; }
+  h1 { font-size: var(--t-2xl); line-height: 1.2; }
+  .intro > p { color: var(--ink-2); }
+  .muted { color: var(--muted); font-size: var(--t-sm); }
+  .tool { display: grid; gap: 18px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-l); padding: clamp(20px, 3vw, 30px); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .inline { display: grid; grid-template-columns: 90px 1fr; gap: 8px; }
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+  legend { font-weight: 600; font-size: var(--t-sm); margin-bottom: 8px; }
+  .days { display: flex; flex-wrap: wrap; gap: 8px; }
+  .day { display: inline-flex; gap: 6px; align-items: center; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 999px; cursor: pointer; font-size: var(--t-sm); }
+  .day:has(input:checked) { border-color: var(--accent); background: var(--accent-tint); }
+  .hint { color: var(--muted); font-size: var(--t-xs); }
+  .result { border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 12px; }
+  .earliest { color: var(--ink-2); font-size: var(--t-sm); }
+  ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  ol :global(li) { display: grid; gap: 2px; padding: 12px 14px; border-radius: 10px; background: var(--paper); border-inline-start: 4px solid var(--green); }
+  ol :global(.best) { justify-self: start; font-size: 11px; font-weight: 700; color: var(--green-deep); background: #dcfce7; border-radius: 999px; padding: 1px 8px; }
+  ol :global(small) { color: var(--muted); }
+  .warn { color: var(--amber-ink); font-size: var(--t-sm); }
+  @media (max-width: 900px) { .grid, .row { grid-template-columns: 1fr; } }
+</style>

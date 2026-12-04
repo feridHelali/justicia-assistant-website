@@ -1,0 +1,126 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { release, whatsappLink, messages } from '../config';
+const files = [
+  { key: 'setup', label: 'ملف التثبيت (مستحسن)', ...release.setup },
+  { key: 'portable', label: 'النسخة المحمولة ZIP (مفتاح USB، دون تثبيت)', ...release.portable },
+  { key: 'guide', label: 'دليل الاستخدام PDF', ...release.guide },
+];
+---
+<Base
+  title={`تحميل مساعد القاضي ${release.version} لـ Windows`}
+  description={`حمّل مساعد القاضي ${release.version} لـ ${release.requirements}. تثبيت دون صلاحيات مسؤول، تجربة مجانية 30 يوماً، تفعيل بالرقم التسلسلي.`}
+  path="/download/"
+>
+  <Nav />
+  <main id="contenu">
+    <section class="start">
+      <div class="wrap start-inner">
+        <div class="rule" aria-hidden="true"></div>
+        <span class="badge">الإصدار <span class="ltr">{release.version}</span> — {release.stage}</span>
+        <h1>تحميل مساعد القاضي</h1>
+        <p class="lead">لـ {release.requirements}. لا يحتاج إلى أي برنامج آخر، ولا إلى صلاحيات مسؤول النظام، ولا إلى الإنترنت بعد التحميل.</p>
+        <div class="ctas">
+          <a class="btn btn-primary btn-lg" href={release.setup.url} download>
+            <Icon name="download" size={20} />
+            <span>تحميل ملف التثبيت <span class="btn-meta">{release.setup.file} · {release.setup.sizeLabel}</span></span>
+          </a>
+          <a class="btn btn-ghost btn-lg" href={release.guide.url} download>
+            <Icon name="book" size={20} />
+            <span>دليل الاستخدام PDF <span class="btn-meta">{release.guide.sizeLabel}</span></span>
+          </a>
+        </div>
+        <p class="alt">بدون تثبيت؟ <a href={release.portable.url} download>النسخة المحمولة ZIP</a> ({release.portable.sizeLabel}): فك الضغط ثم شغّل <span class="ltr">JusticiaAssistant.exe</span>.</p>
+      </div>
+    </section>
+
+    <section class="section guide-steps" id="install" aria-labelledby="install-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="rule" aria-hidden="true"></div>
+          <h2 id="install-title">التثبيت في أربع خطوات</h2>
+        </div>
+        <ol class="steps">
+          <li>
+            <h3>افتح الملف المحمَّل</h3>
+            <p>ستجده في مجلد «التنزيلات» باسم <span class="ltr">{release.setup.file}</span>.</p>
+            <div class="note-box">
+              <Icon name="info" size={18} />
+              <p>قد يعرض Windows رسالة <strong>«حمى Windows جهاز الكمبيوتر»</strong> لأن البرنامج غير موقّع بعد بشهادة رقمية. اضغط <strong>«مزيد من المعلومات»</strong> ثم <strong>«تشغيل على أي حال»</strong>. يمكنك التحقق من سلامة الملف بالبصمة أسفله.</p>
+            </div>
+          </li>
+          <li>
+            <h3>أدخل الرقم التسلسلي (اختياري)</h3>
+            <p>في صفحة <strong>«الرقم التسلسلي»</strong> الصق الرقم الذي تسلّمته عند الشراء، مثل <span class="ltr figures">7KQ4-M2XD-9HTR-3B0W</span>. اترك الخانة فارغة لتجربة البرنامج 30 يوماً.</p>
+          </li>
+          <li>
+            <h3>أنشئ حساب المسؤول</h3>
+            <p>عند التشغيل الأول: اسم المستخدم وكلمة مرور (8 أحرف على الأقل). احفظها في مكان آمن.</p>
+          </li>
+          <li>
+            <h3>اختر محاكمك</h3>
+            <p>المعالج يعرض كل المحاكم التونسية: حدّد التي تعمل بها، والدوائر التي تحتاجها، ثم ابدأ العمل.</p>
+          </li>
+        </ol>
+        <p class="update"><Icon name="check" size={18} /> <span><strong>تحديث؟</strong> ثبّت الإصدار الجديد فوق القديم: تُحفظ بياناتك وتفعيلك، وتُنشأ نسخة احتياطية آلياً.</span></p>
+        <p class="help"><a class="btn btn-wa" href={whatsappLink(messages.install)} target="_blank" rel="noopener"><Icon name="whatsapp" size={18} class="wa-dot" /> تحتاج مساعدة في التثبيت أو التفعيل؟</a></p>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="sha" aria-labelledby="sha-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="rule" aria-hidden="true"></div>
+          <h2 id="sha-title">التحقق من سلامة الملفات</h2>
+          <p>بصمة <span class="ltr">SHA-256</span> لكل ملف. في PowerShell: <code class="ltr">Get-FileHash .\{release.setup.file}</code> — يجب أن تطابق القيمة المعروضة.</p>
+        </div>
+        <table class="files">
+          <thead><tr><th>الملف</th><th>الحجم</th><th>SHA-256</th></tr></thead>
+          <tbody>
+            {files.map((f) => (
+              <tr>
+                <td><a href={f.url} download>{f.label}</a><span class="fname ltr">{f.file}</span></td>
+                <td>{f.sizeLabel}</td>
+                <td><code class="ltr hash">{f.sha256 || 'تُنشر مع الإصدار'}</code></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="req"><strong>المتطلبات:</strong> {release.requirements}، حوالي 400 م.ب من المساحة الحرة.</p>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .start { padding-block: clamp(40px, 6vw, 80px); background: radial-gradient(900px 340px at 80% -10%, rgba(183, 134, 43, .12), transparent 60%); }
+  .start-inner { display: grid; gap: 18px; justify-items: start; }
+  h1 { font-size: var(--t-2xl); line-height: 1.2; }
+  .lead { font-size: var(--t-lg); color: var(--ink-2); max-width: 60ch; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .ctas .btn > span { display: grid; text-align: start; }
+  .alt { color: var(--ink-2); font-size: var(--t-sm); }
+  .alt a { color: var(--accent-deep); font-weight: 600; }
+
+  .steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 16px; max-width: 80ch; }
+  .steps li { counter-increment: s; position: relative; padding: 20px 20px 20px 20px; padding-inline-start: 68px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); display: grid; gap: 8px; }
+  .steps li::before { content: counter(s); position: absolute; inset-inline-start: 18px; top: 18px; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font: 700 1rem/1 var(--figures); }
+  .steps p { color: var(--ink-2); font-size: var(--t-sm); }
+  .update { display: flex; gap: 10px; align-items: flex-start; margin-top: 22px; max-width: 80ch; color: var(--ink-2); }
+  .update :global(svg) { color: var(--green); flex: none; margin-top: 5px; }
+  .help { margin-top: 18px; }
+
+  .files { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: var(--radius-m); overflow: hidden; font-size: var(--t-sm); }
+  .files th, .files td { padding: 12px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+  .files th { background: var(--tint); font-weight: 600; }
+  .files a { color: var(--accent-deep); font-weight: 600; }
+  .fname { display: block; font-size: var(--t-xs); color: var(--muted); font-family: var(--figures); }
+  .hash { font-family: var(--figures); font-size: 12px; word-break: break-all; }
+  code { background: var(--tint); padding: 1px 6px; border-radius: 4px; font-family: var(--figures); font-size: .9em; }
+  .req { margin-top: 16px; color: var(--ink-2); font-size: var(--t-sm); }
+  @media (max-width: 700px) { .files th:nth-child(2), .files td:nth-child(2) { display: none; } }
+</style>

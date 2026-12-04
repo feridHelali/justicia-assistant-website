@@ -1,0 +1,138 @@
+---
+// Sections calmes de l'accueil : confidentialité, étapes, équipe, prix, feuille de route.
+import Icon from './Icon.astro';
+import { offer, team, whatsappLink, messages, release } from '../config';
+const initials = (name: string) => name.trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join(' ');
+---
+<section class="section" id="privacy" aria-labelledby="privacy-title">
+  <div class="wrap privacy">
+    <div class="section-head">
+      <div class="rule" aria-hidden="true"></div>
+      <h2 id="privacy-title">ملفات قضاياك تبقى عندك</h2>
+      <p>البرنامج لا يرسل أي معلومة خارج حاسوبك: لا حساب على الإنترنت، لا خادم، لا إحصائيات استعمال.</p>
+    </div>
+    <ul>
+      <li><Icon name="lock" size={22} /><div><strong>قاعدة بيانات محلية</strong><span>ملف واحد في مجلد البرنامج، تحميه كلمات مرور الحسابات.</span></div></li>
+      <li><Icon name="offline" size={22} /><div><strong>دون إنترنت</strong><span>التثبيت والتفعيل والاستعمال: كل شيء يعمل دون اتصال.</span></div></li>
+      <li><Icon name="shield" size={22} /><div><strong>نسخ احتياطي تحت سيطرتك</strong><span>نسخة يومية آلية، ونسخ إلى مفتاح USB متى شئت.</span></div></li>
+      <li><Icon name="info" size={22} /><div><strong>هذا الموقع أيضاً</strong><span>لا كعكات (cookies)، لا تتبّع، ولا خطوط أو نصوص من مواقع أخرى.</span></div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section section-alt" id="steps" aria-labelledby="steps-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="rule" aria-hidden="true"></div>
+      <h2 id="steps-title">ثلاث خطوات للبدء</h2>
+    </div>
+    <ol class="steps">
+      <li><span class="num">1</span><h3>حمّل البرنامج</h3><p>ملف تثبيت واحد ({release.setup.sizeLabel}) لـ Windows 10 أو 11. لا يحتاج إلى أي برنامج آخر.</p></li>
+      <li><span class="num">2</span><h3>ثبّته في دقيقة</h3><p>دون صلاحيات مسؤول النظام. أنشئ حساب المسؤول واختر محاكمك من القائمة الجاهزة.</p></li>
+      <li><span class="num">3</span><h3>أدخل الرقم التسلسلي</h3><p>عند التثبيت أو لاحقاً من «التفعيل». بدونه: تجربة كاملة لمدة 30 يوماً.</p></li>
+    </ol>
+    <p class="cta-line"><a class="btn btn-primary" href="/download/"><Icon name="download" size={18} /> صفحة التحميل وطريقة التثبيت</a></p>
+  </div>
+</section>
+
+<section class="section" id="price" aria-labelledby="price-title">
+  <div class="wrap price-grid">
+    <div class="section-head">
+      <div class="rule" aria-hidden="true"></div>
+      <h2 id="price-title">ادفع مرة واحدة، واستعمله دائماً</h2>
+      <p>جرّب البرنامج كاملاً لمدة 30 يوماً مجاناً، ثم اقتنِ رقمك التسلسلي.</p>
+    </div>
+    <article class="plan">
+      <span class="badge"><Icon name="star" size={14} /> {offer.promo}</span>
+      <h3>مساعد القاضي — رخصة دائمة</h3>
+      <p class="was"><s class="figures">{offer.priceRegularTtc} {offer.currency}</s> <span class="off ltr">−{offer.discount}</span></p>
+      <p class="amount"><span class="figures">{offer.priceTtc}</span> <span class="cur">{offer.currency}</span></p>
+      <p class="note">{offer.note}</p>
+      <ul>{offer.features.map((f) => <li><Icon name="check" size={18} />{f}</li>)}</ul>
+      <a class="btn btn-green btn-lg" href={whatsappLink(messages.buy)} target="_blank" rel="noopener"><Icon name="whatsapp" size={20} /> اطلب رقمك التسلسلي</a>
+      <p class="trial"><a href="/download/">أو جرّب مجاناً 30 يوماً</a></p>
+    </article>
+  </div>
+</section>
+
+<section class="section section-alt" id="team" aria-labelledby="team-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="rule" aria-hidden="true"></div>
+      <h2 id="team-title">من وراء البرنامج</h2>
+      <p>فكرة نابعة من الميدان، وتطوير محترف.</p>
+    </div>
+    <div class="team">
+      {team.map((p) => (
+        <article>
+          {p.photo ? <img src={p.photo} alt={p.name} width="96" height="96" /> : <span class="mono" aria-hidden="true">{initials(p.latin || p.name)}</span>}
+          <div>
+            <h3>{p.name}</h3>
+            {p.latin && <p class="latin ltr">{p.latin}</p>}
+            <p class="role">{p.role}</p>
+            {p.line && <p class="line">«{p.line}»</p>}
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="roadmap" aria-labelledby="roadmap-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="rule" aria-hidden="true"></div>
+      <h2 id="roadmap-title">ما الذي يأتي بعد؟</h2>
+      <p>هذا <strong>إصدار {release.stage}</strong>: البرنامج مستقر للاستعمال اليومي، والمستخدمون الأوائل يشاركوننا في تحديد ما يأتي بعده. كل ملاحظة تصلنا تُدرس وتُبنى عليها التحسينات القادمة، والتحديثات مجانية. <a href="/contact/">أرسل ملاحظتك</a>.</p>
+    </div>
+    <ul class="roadmap">
+      <li class="done"><strong>متوفر</strong> جدول الجلسة، القرارات F2/F3، ملفات القضايا، التسع وثائق، لوحة القيادة، الأدوار، النسخ الاحتياطي، التفعيل بالرقم التسلسلي.</li>
+      <li><strong>قريباً</strong> فيديوهات الشرح، تحسينات حسب ملاحظات القضاة وكتبة الجلسات.</li>
+      <li><strong>للدراسة</strong> عمل القاضي والكاتب على نفس البيانات من حاسوبين داخل المحكمة (شبكة محلية، دون إنترنت).</li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .privacy ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .privacy li { display: flex; gap: 14px; padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); }
+  .privacy li :global(svg) { color: var(--green); flex: none; margin-top: 4px; }
+  .privacy li div { display: grid; gap: 2px; }
+  .privacy li span { color: var(--ink-2); font-size: var(--t-sm); }
+
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .steps li { display: grid; gap: 8px; align-content: start; padding: 22px; border-radius: var(--radius-m); background: var(--paper); border: 1px solid var(--line); }
+  .num { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font: 700 1.1rem/1 var(--figures); }
+  .steps p { color: var(--ink-2); font-size: var(--t-sm); }
+  .cta-line { margin-top: 26px; }
+
+  .price-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px; align-items: start; }
+  .plan { display: grid; gap: 14px; padding: 30px; border-radius: var(--radius-l); background: var(--surface); border: 2px solid var(--green); box-shadow: 0 24px 50px -28px rgba(22, 163, 74, .5); justify-items: start; }
+  .amount { display: flex; align-items: baseline; gap: 8px; }
+  .amount .figures { font: 700 3rem/1 var(--figures); letter-spacing: -0.03em; }
+  .cur { font: 700 var(--t-lg)/1 var(--display); }
+  .was { display: flex; gap: 10px; align-items: center; color: var(--muted); margin-bottom: -10px; }
+  .off { background: var(--accent); color: #fff; font: 700 .85rem/1 var(--figures); padding: 4px 8px; border-radius: 999px; }
+  .note { color: var(--muted); font-size: var(--t-sm); margin-top: -8px; }
+  .plan ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: var(--t-sm); }
+  .plan li { display: flex; gap: 10px; align-items: flex-start; }
+  .plan li :global(svg) { color: var(--green); flex: none; margin-top: 4px; }
+  .trial a { color: var(--accent-deep); font-weight: 600; font-size: var(--t-sm); }
+
+  .team { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .team article { display: flex; gap: 18px; align-items: center; padding: 22px; border-radius: var(--radius-m); background: var(--paper); border: 1px solid var(--line); }
+  .team img, .mono { width: 88px; height: 88px; border-radius: 50%; flex: none; object-fit: cover; }
+  .mono { display: grid; place-items: center; background: var(--slate); color: #fff; font: 600 1.5rem/1 var(--figures); direction: ltr; }
+  .latin { color: var(--muted); font-size: var(--t-sm); }
+  .role { color: var(--accent-deep); font-weight: 600; font-size: var(--t-sm); }
+  .line { color: var(--ink-2); font-size: var(--t-sm); margin-top: 6px; }
+
+  .roadmap { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; max-width: 80ch; }
+  .roadmap li { padding: 14px 18px; border-radius: var(--radius-m); background: var(--surface); border: 1px solid var(--line); border-inline-start: 4px solid var(--line-strong); font-size: var(--t-sm); }
+  .roadmap li.done { border-inline-start-color: var(--green); }
+  .roadmap strong { margin-inline-end: 8px; }
+
+  @media (max-width: 860px) {
+    .privacy ul, .steps, .team, .price-grid { grid-template-columns: 1fr; }
+  }
+</style>

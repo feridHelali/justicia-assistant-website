@@ -1,0 +1,215 @@
+---
+import Icon from './Icon.astro';
+import { causes } from '../lib/hearingDemo.ts';
+---
+<section class="section section-alt" id="try" aria-labelledby="demo-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="rule" aria-hidden="true"></div>
+      <h2 id="demo-title">جرّب: جلسة اليوم في أقل من دقيقة</h2>
+      <p>أربع قضايا وهمية مدرجة بجلسة اليوم. أخّر قضية (F2) أو احجزها للمفاوضة (F3) وشاهد ما يفعله البرنامج. لا شيء يُرسل من حاسوبك.</p>
+    </div>
+
+    <div class="demo" data-demo>
+      <div class="window">
+        <div class="window-bar"><img src="/brand/icon-32.png" alt="" width="16" height="16" /> مساعد القاضي — جدول الجلسة <span class="ctrl">— ▢ ✕</span></div>
+        <div class="body">
+          <div class="toolbar">
+            <strong>جلسة <span data-today-label></span></strong>
+            <span class="pill">المتبقية: <b data-remaining>4</b></span>
+          </div>
+          <table class="cases">
+            <thead><tr><th>عدد القضية</th><th>الأطراف</th><th>الإجراءات</th><th>القرار</th><th><span class="sr-only">إجراءات</span></th></tr></thead>
+            <tbody data-rows></tbody>
+          </table>
+
+          <form class="panel" data-panel hidden>
+            <p class="panel-title" data-panel-title></p>
+            <div class="panel-fields">
+              <div class="field" data-cause-field>
+                <label for="demo-cause">سبب التأخير</label>
+                <select class="input" id="demo-cause" data-cause>
+                  {causes.map((c) => <option value={c}>{c}</option>)}
+                </select>
+              </div>
+              <div class="field">
+                <label for="demo-date" data-date-label>تاريخ الجلسة القادمة</label>
+                <input class="input" type="date" id="demo-date" data-date required />
+              </div>
+            </div>
+            <p class="error" data-error role="alert" hidden></p>
+            <div class="panel-actions">
+              <button class="btn btn-green" type="submit">تأكيد</button>
+              <button class="btn btn-ghost" type="button" data-cancel>إلغاء</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <aside class="side" aria-live="polite">
+        <h3><Icon name="calendar" size={20} /> الجلسات القادمة</h3>
+        <ul data-upcoming><li class="muted">لا شيء بعد: أخّر قضية لتراها هنا.</li></ul>
+        <button class="btn btn-ghost reset" type="button" data-reset>إعادة المحاولة</button>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initialState, postpone, reserve, remaining, type DemoState } from '../lib/hearingDemo.ts';
+  import { addDays, longArabic, short } from '../lib/dates.ts';
+
+  const root = document.querySelector<HTMLElement>('[data-demo]');
+  if (root) {
+    // « Aujourd'hui » de la démo = le prochain mercredi : la même démonstration chaque jour.
+    const now = new Date();
+    const iso = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())).toISOString().slice(0, 10);
+    const offset = (3 - new Date(iso).getUTCDay() + 7) % 7;
+    const today = addDays(iso, offset);
+
+    let state: DemoState = initialState(today);
+    let current: { id: string; kind: 'F2' | 'F3' } | null = null;
+
+    const $ = <T extends Element>(sel: string) => root.querySelector<T>(sel)!;
+    const rows = $<HTMLTableSectionElement>('[data-rows]');
+    const panel = $<HTMLFormElement>('[data-panel]');
+    const err = $<HTMLElement>('[data-error]');
+    const dateInput = $<HTMLInputElement>('[data-date]');
+    const cause = $<HTMLSelectElement>('[data-cause]');
+    $<HTMLElement>('[data-today-label]').textContent = longArabic(today);
+
+    const el = (tag: string, cls?: string, text?: string) => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text !== undefined) e.textContent = text;
+      return e;
+    };
+
+    function render() {
+      rows.replaceChildren();
+      for (const a of state.affairs) {
+        const tr = el('tr');
+        const o = state.outcomes[a.id];
+        if (o) tr.className = 'done';
+        const num = el('td', 'figures', a.number);
+        const parties = el('td');
+        parties.append(el('span', 'parties', a.parties), el('span', 'matter', a.matter));
+        const procs = el('td', 'procs');
+        const ol = el('ol');
+        for (const p of a.procedures) {
+          const li = el('li');
+          li.append(el('span', 'pn', String(p.n)), document.createTextNode(` ${p.label} `), el('span', 'pd', short(p.date)));
+          if (o && p === a.procedures[a.procedures.length - 1]) li.className = 'new';
+          ol.append(li);
+        }
+        procs.append(ol);
+        const decision = el('td', 'dec', !o ? '' : o.kind === 'postponed' ? `تأخير إلى ${short(o.to)}` : `حجز — تصريح ${short(o.pronounce)}`);
+        const actions = el('td', 'acts');
+        if (!o) {
+          const f2 = el('button', 'key-btn', 'F2 تأخير') as HTMLButtonElement;
+          f2.type = 'button'; f2.addEventListener('click', () => open(a.id, 'F2'));
+          const f3 = el('button', 'key-btn alt', 'F3 حجز') as HTMLButtonElement;
+          f3.type = 'button'; f3.addEventListener('click', () => open(a.id, 'F3'));
+          actions.append(f2, f3);
+        }
+        tr.append(num, parties, procs, decision, actions);
+        rows.append(tr);
+      }
+      $<HTMLElement>('[data-remaining]').textContent = String(remaining(state));
+
+      const up = $<HTMLUListElement>('[data-upcoming]');
+      up.replaceChildren();
+      const dates = Object.keys(state.roll).filter((d) => d > today).sort();
+      const reserved = state.affairs.filter((a) => state.outcomes[a.id]?.kind === 'reserved');
+      if (!dates.length && !reserved.length) up.append(el('li', 'muted', 'لا شيء بعد: أخّر قضية لتراها هنا.'));
+      for (const d of dates) {
+        const li = el('li');
+        li.append(el('strong', '', longArabic(d)));
+        for (const id of state.roll[d]) {
+          const a = state.affairs.find((x) => x.id === id)!;
+          li.append(el('span', 'up-case', `${a.number} — ${a.parties}`));
+        }
+        up.append(li);
+      }
+      for (const a of reserved) {
+        const o = state.outcomes[a.id];
+        if (o.kind !== 'reserved') continue;
+        const li = el('li', 'res');
+        li.append(el('strong', '', `تصريح بالحكم: ${longArabic(o.pronounce)}`), el('span', 'up-case', `${a.number} — ${a.parties}`));
+        up.append(li);
+      }
+    }
+
+    function open(id: string, kind: 'F2' | 'F3') {
+      current = { id, kind };
+      const a = state.affairs.find((x) => x.id === id)!;
+      $<HTMLElement>('[data-panel-title]').textContent = kind === 'F2' ? `تأخير القضية ${a.number}` : `حجز القضية ${a.number} للمفاوضة`;
+      $<HTMLElement>('[data-cause-field]').hidden = kind !== 'F2';
+      $<HTMLElement>('[data-date-label]').textContent = kind === 'F2' ? 'تاريخ الجلسة القادمة' : 'تاريخ التصريح بالحكم';
+      dateInput.value = addDays(today, kind === 'F2' ? 28 : 14);
+      err.hidden = true;
+      panel.hidden = false;
+      dateInput.focus();
+    }
+
+    panel.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!current) return;
+      const r = current.kind === 'F2' ? postpone(state, current.id, dateInput.value, cause.value) : reserve(state, current.id, dateInput.value);
+      if (!r.ok) { err.textContent = r.error; err.hidden = false; return; }
+      state = r.state; current = null; panel.hidden = true; render();
+    });
+    $<HTMLButtonElement>('[data-cancel]').addEventListener('click', () => { current = null; panel.hidden = true; });
+    $<HTMLButtonElement>('[data-reset]').addEventListener('click', () => { state = initialState(today); panel.hidden = true; render(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'F2' && e.key !== 'F3') return;
+      const first = state.affairs.find((a) => !state.outcomes[a.id] && root.getBoundingClientRect().top < innerHeight);
+      if (first && root.getBoundingClientRect().bottom > 0) { e.preventDefault(); open(first.id, e.key); }
+    });
+    render();
+  }
+</script>
+
+<style>
+  .demo { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+  .body { padding: 16px; display: grid; gap: 14px; }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pill { font-size: var(--t-xs); background: var(--tint); border-radius: 999px; padding: 4px 12px; }
+  .cases { width: 100%; border-collapse: collapse; font-size: var(--t-sm); }
+  .cases :global(th), .cases :global(td) { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+  .cases th { font-size: var(--t-xs); color: var(--muted); font-weight: 600; }
+  .cases :global(.parties) { display: block; font-weight: 600; }
+  .cases :global(.matter) { display: block; font-size: var(--t-xs); color: var(--muted); }
+  .cases :global(ol) { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: var(--t-xs); }
+  .cases :global(.pn) { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--tint); font: 600 10px/1 var(--figures); }
+  .cases :global(.pd) { color: var(--muted); direction: ltr; unicode-bidi: isolate; }
+  .cases :global(li.new) { color: var(--green-deep); font-weight: 600; animation: pop .5s ease-out; }
+  .cases :global(.dec) { font-weight: 600; color: var(--accent-deep); font-size: var(--t-xs); }
+  .cases :global(tr.done) { background: #f8fafc; }
+  .cases :global(.acts) { white-space: nowrap; }
+  .cases :global(.key-btn) { font: 600 12px/1 var(--body); padding: 7px 9px; border-radius: 8px; border: 1px solid var(--slate-2); background: var(--slate); color: #fff; cursor: pointer; margin-inline-end: 4px; }
+  .cases :global(.key-btn.alt) { background: #fff; color: var(--slate); }
+  .cases :global(.key-btn:hover) { filter: brightness(1.15); }
+  @keyframes pop { from { background: #dcfce7; } to { background: transparent; } }
+
+  .panel { border: 1px solid var(--line-strong); border-radius: var(--radius-m); padding: 16px; display: grid; gap: 12px; background: #fcfcfd; }
+  .panel[hidden] { display: none; }
+  .panel-title { font-weight: 700; }
+  .panel-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .panel-actions { display: flex; gap: 10px; }
+  .error { color: var(--bad); font-size: var(--t-sm); font-weight: 600; }
+
+  .side { background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-m); padding: 18px; display: grid; gap: 12px; }
+  .side h3 { display: flex; align-items: center; gap: 8px; font-size: 1.15rem; }
+  .side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; font-size: var(--t-sm); }
+  .side :global(li) { display: grid; gap: 2px; padding-inline-start: 10px; border-inline-start: 3px solid var(--green); }
+  .side :global(li.res) { border-inline-start-color: var(--gold); }
+  .side :global(li.muted) { border: 0; padding: 0; color: var(--muted); }
+  .side :global(.up-case) { font-size: var(--t-xs); color: var(--ink-2); }
+  .reset { min-height: 40px; }
+  @media (max-width: 980px) { .demo { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) {
+    .panel-fields { grid-template-columns: 1fr; }
+    .cases th:nth-child(3), .cases :global(td.procs) { display: none; }
+  }
+</style>

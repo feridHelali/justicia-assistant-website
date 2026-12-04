@@ -1,0 +1,89 @@
+---
+// Vidéos YouTube en arabe. Respect de la vie privée : rien n'est chargé depuis YouTube avant le clic
+// (pas de miniature distante, pas de cookie) ; au clic, lecteur youtube-nocookie.com.
+// Un id vide affiche une carte « قريباً » : il suffit de remplir src/config.ts (videos).
+import Icon from './Icon.astro';
+import { videos } from '../config';
+const featured = videos.find((v) => v.featured) ?? videos[0];
+const others = videos.filter((v) => v !== featured);
+---
+<section class="section section-alt" id="videos" aria-labelledby="videos-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="rule" aria-hidden="true"></div>
+      <h2 id="videos-title">شاهد البرنامج في العمل</h2>
+      <p>فيديوهات قصيرة بالعربية، من التثبيت إلى طباعة الرول. لا يُحمَّل أي شيء من YouTube قبل أن تضغط على «تشغيل».</p>
+    </div>
+
+    <div class="layout">
+      <article class="video featured">
+        <div class="frame" data-yt={featured.id || undefined} data-title={featured.title}>
+          {featured.id ? (
+            <button class="play" type="button" aria-label={`تشغيل: ${featured.title}`}><Icon name="play" size={64} /><span>تشغيل</span></button>
+          ) : (
+            <div class="soon"><Icon name="play" size={56} /><span>قريباً</span></div>
+          )}
+        </div>
+        <h3>{featured.title}</h3>
+        <p>{featured.description}</p>
+      </article>
+
+      <div class="list">
+        {others.map((v) => (
+          <article class="video">
+            <div class="frame small" data-yt={v.id || undefined} data-title={v.title}>
+              {v.id ? (
+                <button class="play" type="button" aria-label={`تشغيل: ${v.title}`}><Icon name="play" size={38} /></button>
+              ) : (
+                <div class="soon"><Icon name="play" size={30} /><span>قريباً</span></div>
+              )}
+            </div>
+            <div>
+              <h3>{v.title}</h3>
+              <p>{v.description}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-yt]').forEach((frame) => {
+    const id = frame.dataset.yt;
+    const btn = frame.querySelector('button');
+    if (!id || !btn || !/^[A-Za-z0-9_-]{6,20}$/.test(id)) return;
+    btn.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&hl=ar&cc_lang_pref=ar`;
+      iframe.title = frame.dataset.title ?? 'فيديو';
+      iframe.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.allowFullscreen = true;
+      frame.replaceChildren(iframe);
+    });
+  });
+</script>
+
+<style>
+  .layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .video { display: grid; gap: 8px; }
+  .video p { color: var(--muted); font-size: var(--t-sm); }
+  .frame {
+    position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-m); overflow: hidden;
+    background: linear-gradient(135deg, var(--slate) 0%, #0f172a 100%); display: grid; place-items: center; color: #fff;
+    box-shadow: var(--shadow-window);
+  }
+  .frame::before { content: ''; position: absolute; inset: 0; background: radial-gradient(500px 200px at 80% 0%, rgba(183, 134, 43, .35), transparent 70%); }
+  .frame :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .play, .soon { position: relative; display: grid; justify-items: center; gap: 6px; font-weight: 600; }
+  .play { border: 0; background: none; color: #fff; cursor: pointer; }
+  .play:hover { color: var(--amber); }
+  .soon { color: #cbd5e1; font-size: var(--t-sm); }
+  .list { display: grid; gap: 14px; }
+  .list .video { grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 14px; }
+  .list h3 { font: 600 var(--t-sm)/1.5 var(--body); }
+  .list p { font-size: var(--t-xs); }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+</style>

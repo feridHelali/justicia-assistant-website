@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+*.exe
+*.zip
+*.pdf
+.DS_Store

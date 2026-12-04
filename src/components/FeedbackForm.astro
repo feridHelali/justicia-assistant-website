@@ -1,0 +1,121 @@
+---
+// Formulaire de remarques. Site statique (Render ne garde rien) : le formulaire est envoyé DIRECTEMENT par le
+// navigateur à Web3Forms, qui le transmet par courriel au propriétaire du site. Sans JavaScript, envoi HTML
+// classique puis retour sur /merci/ ; avec JavaScript, envoi fetch et message sur place.
+// Sans clé configurée : le bouton ouvre la messagerie du visiteur avec un message prérempli.
+import Icon from './Icon.astro';
+import { feedback, site } from '../config';
+const base = Astro.site?.toString().replace(/\/$/, '') ?? site.url;
+const hasKey = feedback.web3formsKey.length > 0;
+const kinds = ['ملاحظة عامة', 'اقتراح ميزة جديدة', 'الإبلاغ عن خلل', 'سؤال حول التثبيت أو التفعيل', 'طلب رقم تسلسلي'];
+---
+<form
+  class="feedback"
+  method="post"
+  action={hasKey ? feedback.endpoint : `mailto:${feedback.fallbackMailto}`}
+  enctype={hasKey ? undefined : 'text/plain'}
+  data-feedback={hasKey ? 'web3forms' : 'mailto'}
+  data-endpoint={feedback.endpoint}
+>
+  {hasKey && <input type="hidden" name="access_key" value={feedback.web3formsKey} />}
+  <input type="hidden" name="subject" value={feedback.subject} />
+  <input type="hidden" name="from_name" value="موقع مساعد القاضي" />
+  {hasKey && <input type="hidden" name="redirect" value={`${base}/merci/`} />}
+  <!-- piège à robots : un humain ne le voit pas et ne le coche pas -->
+  <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+  <div class="row">
+    <div class="field">
+      <label for="fb-name">الاسم <span class="opt">(اختياري)</span></label>
+      <input class="input" id="fb-name" name="name" autocomplete="name" maxlength="120" />
+    </div>
+    <div class="field">
+      <label for="fb-email">البريد الإلكتروني</label>
+      <input class="input ltr" id="fb-email" name="email" type="email" required autocomplete="email" maxlength="160" placeholder="name@example.com" />
+      <span class="hint">للرد عليك فقط، لا يُنشر ولا يُستعمل لغير ذلك.</span>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label for="fb-role">صفتك <span class="opt">(اختياري)</span></label>
+      <select class="input" id="fb-role" name="role">
+        <option value="">—</option>
+        <option>قاضٍ</option>
+        <option>كاتب جلسة</option>
+        <option>محامٍ</option>
+        <option>أخرى</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="fb-kind">نوع الرسالة</label>
+      <select class="input" id="fb-kind" name="kind">
+        {kinds.map((k) => <option>{k}</option>)}
+      </select>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="fb-message">الوصف</label>
+    <textarea class="input" id="fb-message" name="message" required minlength="10" maxlength="4000" placeholder="اكتب ملاحظتك أو اقتراحك أو وصف الخلل (ما الذي فعلته، وما الذي ظهر)…"></textarea>
+    <span class="hint">لا تكتب معلومات عن قضايا حقيقية أو عن أطرافها.</span>
+  </div>
+
+  <p class="status" data-status role="status" hidden></p>
+
+  <div class="actions">
+    <button class="btn btn-primary btn-lg" type="submit" data-submit>
+      <Icon name={hasKey ? 'message' : 'mail'} size={20} />
+      {hasKey ? 'إرسال' : 'إرسال عبر برنامج البريد'}
+    </button>
+  </div>
+  <p class="privacy-note">
+    {hasKey
+      ? 'تُرسل الرسالة عبر خدمة Web3Forms إلى بريد فريق مساعد القاضي، ولا يحتفظ هذا الموقع بأي نسخة منها.'
+      : 'يفتح الزر برنامج البريد في حاسوبك برسالة جاهزة إلى فريق مساعد القاضي.'}
+  </p>
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('form[data-feedback="web3forms"]');
+  if (form) {
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const show = (text: string, ok: boolean) => { status.textContent = text; status.hidden = false; status.className = ok ? 'status ok' : 'status bad'; };
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      const data = new FormData(form);
+      if (data.get('botcheck')) return;
+      data.delete('redirect'); // réponse JSON plutôt qu'une redirection
+      submit.disabled = true;
+      show('جارٍ الإرسال…', true);
+      try {
+        const res = await fetch(form.dataset.endpoint!, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+        const json = await res.json().catch(() => ({}));
+        if (res.ok && json.success !== false) {
+          form.reset();
+          show('شكراً! وصلتنا رسالتك، وسنرد عليك في أقرب وقت.', true);
+        } else {
+          show('تعذّر الإرسال الآن. أعد المحاولة بعد قليل أو راسلنا على واتساب.', false);
+        }
+      } catch {
+        show('تعذّر الاتصال. تحقق من الإنترنت ثم أعد المحاولة، أو راسلنا على واتساب.', false);
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  .feedback { display: grid; gap: 18px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-l); padding: clamp(20px, 3vw, 32px); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .opt { color: var(--muted); font-weight: 400; }
+  .hp { position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .status { padding: 12px 14px; border-radius: 10px; font-weight: 600; font-size: var(--t-sm); }
+  .status.ok { background: #dcfce7; color: var(--green-deep); }
+  .status.bad { background: #fee2e2; color: #991b1b; }
+  .privacy-note { font-size: var(--t-xs); color: var(--muted); }
+  @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+</style>

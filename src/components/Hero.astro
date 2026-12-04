@@ -1,0 +1,103 @@
+---
+import Icon from './Icon.astro';
+import { release, offer, whatsappLink, messages } from '../config';
+const rows = [
+  { n: 1, num: '24817', parties: 'شركة النور ضد محمد الصغير', last: 'جلسة أولى', decision: 'تأخير — لتبادل التقارير' },
+  { n: 2, num: '24903', parties: 'الحبيب العياري ضد سامي بن صالح', last: 'جلسة أولى', decision: 'حجز — 23/12/2026' },
+  { n: 3, num: '25011', parties: 'فاطمة الزهراء ضد مصنع الجنوب', last: 'تأخير: للاطلاع والرد', decision: '' },
+  { n: 4, num: '25120', parties: 'ورثة علي القاسمي ضد بلدية الساحل', last: 'جلسة أولى', decision: '' },
+];
+---
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="copy">
+      <span class="badge"><Icon name="star" size={14} /> {offer.promo}: <s class="ltr">{offer.priceRegularTtc}</s> <strong class="ltr">{offer.priceTtc} {offer.currency}</strong></span>
+      <h1>جدول الجلسة جاهز للطباعة، والتأخير يُسجَّل بضغطة <span class="key ltr">F2</span></h1>
+      <p class="lead">
+        <strong>مساعد القاضي</strong> برنامج مكتبي يساعد القاضي وكاتب الجلسة على متابعة ملفات القضايا، وإعداد جداول الجلسات،
+        وتسجيل القرارات، وطباعة الوثائق الرسمية — على حاسوبك، دون إنترنت.
+      </p>
+      <div class="ctas">
+        <a class="btn btn-primary btn-lg" href="/download/">
+          <Icon name="download" size={20} />
+          <span>تحميل البرنامج <span class="btn-meta">Windows · {release.setup.sizeLabel} · تجربة مجانية 30 يوماً</span></span>
+        </a>
+        <a class="btn btn-wa btn-lg" href={whatsappLink(messages.general)} target="_blank" rel="noopener">
+          <Icon name="whatsapp" size={20} class="wa-dot" /> اسألنا على واتساب
+        </a>
+      </div>
+      <ul class="trust">
+        <li><Icon name="offline" size={18} /> يعمل دون إنترنت</li>
+        <li><Icon name="lock" size={18} /> بياناتك على حاسوبك فقط</li>
+        <li><Icon name="key" size={18} /> تفعيل نهائي برقم تسلسلي</li>
+      </ul>
+    </div>
+
+    <figure class="roll" aria-label="نموذج لرول جلسة يطبعه البرنامج (بيانات وهمية)">
+      <div class="paper">
+        <header>
+          <p class="court">المحكمة الابتدائية <span class="muted">(نموذج)</span></p>
+          <p class="chamber">الدائرة المدنية الأولى</p>
+          <h2>رول جلسة يوم الأربعاء <span class="ltr">09/12/2026</span></h2>
+        </header>
+        <table>
+          <thead><tr><th>ع/ر</th><th>عدد القضية</th><th>الأطراف</th><th>آخر إجراء</th><th>القرار</th></tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr>
+                <td class="ltr">{r.n}</td>
+                <td class="figures">{r.num}</td>
+                <td>{r.parties}</td>
+                <td class="muted">{r.last}</td>
+                <td class:list={['decision', { empty: !r.decision }]}>{r.decision}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <footer>
+          <span>صفحة 1 من 1</span>
+          <span class="stamp" aria-hidden="true"><Icon name="scale" size={30} /></span>
+        </footer>
+      </div>
+      <figcaption>نموذج من «رول الجلسة» كما يطبعه البرنامج — الأسماء وهمية.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .hero { padding-block: clamp(40px, 6vw, 88px) clamp(48px, 7vw, 96px); background:
+    radial-gradient(1200px 400px at 85% -10%, rgba(183, 134, 43, .12), transparent 60%),
+    radial-gradient(900px 380px at 10% 0%, rgba(180, 35, 42, .08), transparent 60%); }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(32px, 5vw, 64px); align-items: center; }
+  .copy { display: grid; gap: 22px; justify-items: start; }
+  h1 { font-size: var(--t-2xl); line-height: 1.25; font-weight: 700; }
+  .key { display: inline-block; font: 600 0.55em/1 var(--figures); padding: .3em .5em; border-radius: 8px; background: var(--slate); color: #fff; vertical-align: .35em; box-shadow: 0 3px 0 #0f172a; }
+  .lead { font-size: var(--t-lg); color: var(--ink-2); max-width: 54ch; line-height: 1.8; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .ctas .btn-primary > span { display: grid; text-align: start; }
+  .trust { display: flex; flex-wrap: wrap; gap: 10px 22px; list-style: none; margin: 0; padding: 0; color: var(--ink-2); font-size: var(--t-sm); }
+  .trust li { display: inline-flex; align-items: center; gap: 8px; }
+  .trust :global(svg) { color: var(--green); }
+
+  .roll { margin: 0; display: grid; gap: 10px; }
+  .paper {
+    background: #fff; border-radius: 6px; padding: clamp(18px, 2.5vw, 30px); border: 1px solid var(--line-strong);
+    box-shadow: var(--shadow-window); transform: rotate(-1.2deg); position: relative;
+  }
+  .paper::before { content: ''; position: absolute; inset: 8px -8px -8px 8px; background: #fff; border: 1px solid var(--line); border-radius: 6px; z-index: -1; transform: rotate(2deg); }
+  .paper header { text-align: center; display: grid; gap: 2px; margin-bottom: 14px; border-bottom: 2px double var(--line-strong); padding-bottom: 12px; }
+  .court { font: 700 1.05rem/1.5 var(--display); }
+  .chamber { font-size: var(--t-sm); color: var(--ink-2); }
+  .paper h2 { font-size: 1.35rem; margin-top: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th, td { border: 1px solid var(--line-strong); padding: 7px 6px; text-align: start; vertical-align: top; }
+  th { background: var(--tint); font-weight: 600; }
+  .muted { color: var(--muted); }
+  .decision { font-weight: 600; color: var(--accent-deep); }
+  .decision.empty { background: repeating-linear-gradient(0deg, transparent 0 17px, #e2e8f0 17px 18px); }
+  .paper footer { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: var(--t-xs); color: var(--muted); }
+  .stamp { color: var(--accent); opacity: .7; border: 2px solid currentColor; border-radius: 50%; width: 54px; height: 54px; display: grid; place-items: center; transform: rotate(-14deg); }
+  figcaption { font-size: var(--t-xs); color: var(--muted); text-align: center; }
+  @media (max-width: 920px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } .paper { transform: none; } }
+  @media (max-width: 520px) { th:nth-child(4), td:nth-child(4) { display: none; } }
+</style>

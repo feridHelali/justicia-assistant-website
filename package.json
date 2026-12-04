@@ -1,0 +1,29 @@
+{
+  "name": "justicia-assistant-website",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "الموقع التعريفي وصفحة تحميل برنامج مساعد القاضي — Justicia Assistant (Alfa Computers & Consulting)",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node --test \"tests/**/*.test.ts\"",
+    "sync": "node tools/sync-from-app.mjs",
+    "check": "astro check"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.6",
+    "@fontsource/amiri": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.0",
+    "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "sharp": "^0.35.6"
+  }
+}

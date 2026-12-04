@@ -1,0 +1,53 @@
+---
+// Captures RÉELLES du logiciel, sur la base de démonstration FICTIVE du guide (tools/sync-from-app.mjs).
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/shots/*.png', { eager: true });
+const shot = (name: string) => files[`../assets/shots/${name}.png`]?.default;
+
+const tour = [
+  { name: '02-home', title: 'الرئيسية', text: 'جلسة اليوم، الجلسات القادمة وحمولتها، آجال التصريح بالأحكام، والمهام.' },
+  { name: '04-hearing', title: 'جدول الجلسة', text: 'القضايا المدرجة، القرارات السريعة، وطباعة الرول والمخرجات.' },
+  { name: '04-f2', title: 'التأخير F2', text: 'سبب التأخير وتاريخ الجلسة القادمة مع اقتراحات حسب حمولة الجلسات.' },
+  { name: '03-case-form', title: 'بطاقة القضية', text: 'البيانات، الأطراف، الإجراءات المرقّمة والجلسات.' },
+  { name: '06-preview', title: 'معاينة الوثائق', text: 'معاينة قبل الطباعة أو الحفظ بصيغة PDF، مع ترويسة المحكمة.' },
+  { name: '05-calendar', title: 'الروزنامة', text: 'الجلسات وحمولتها والمهام على شبكة الشهر.' },
+];
+const items = await Promise.all(tour.filter((t) => shot(t.name)).map(async (t) => ({
+  ...t,
+  src: shot(t.name)!,
+  full: (await getImage({ src: shot(t.name)!, format: 'webp', width: 1400 })).src,
+})));
+---
+<section class="section" id="tour" aria-labelledby="tour-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="rule" aria-hidden="true"></div>
+      <h2 id="tour-title">جولة في البرنامج</h2>
+      <p>صور حقيقية من البرنامج، بقاعدة بيانات تجريبية — الأسماء والقضايا وهمية. اضغط على صورة لتكبيرها.</p>
+    </div>
+    <div class="shots">
+      {items.map((t, i) => (
+        <figure class:list={{ wide: i === 0 }}>
+          <a href={t.full} data-zoom data-caption={`${t.title} — ${t.text}`}>
+            <Image src={t.src} alt={t.title} widths={[480, 800, 1200]} sizes={i === 0 ? '(max-width: 900px) 100vw, 1180px' : '(max-width: 900px) 100vw, 580px'} format="webp" loading={i === 0 ? 'eager' : 'lazy'} />
+          </a>
+          <figcaption><strong>{t.title}</strong> {t.text}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+  figure { margin: 0; display: grid; gap: 10px; }
+  figure.wide { grid-column: 1 / -1; }
+  a { display: block; border-radius: var(--radius-m); overflow: hidden; border: 1px solid var(--line-strong); box-shadow: var(--shadow-window); background: #fff; }
+  a :global(img) { width: 100%; height: auto; transition: transform .3s; }
+  a:hover :global(img) { transform: scale(1.015); }
+  figcaption { font-size: var(--t-sm); color: var(--ink-2); }
+  figcaption strong { color: var(--ink); margin-inline-end: 6px; }
+  @media (max-width: 760px) { .shots { grid-template-columns: 1fr; } }
+</style>

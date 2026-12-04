@@ -1,0 +1,76 @@
+---
+// دليل الاستخدام: نفس صفحات المساعدة F1 في البرنامج (منسوخة بـ npm run sync).
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import Icon from '../../components/Icon.astro';
+import { release } from '../../config';
+
+type Page = { frontmatter: { title: string; slug: string }; Content: any };
+export async function getStaticPaths() {
+  const mods = import.meta.glob<Page>('../../content/guide/*.md', { eager: true });
+  const pages = Object.values(mods).sort((a, b) => a.frontmatter.slug.localeCompare(b.frontmatter.slug));
+  const toc = pages.map((p) => ({ slug: p.frontmatter.slug, title: p.frontmatter.title }));
+  return pages.map((p, i) => ({
+    params: { slug: p.frontmatter.slug === '00-index' ? undefined : p.frontmatter.slug },
+    props: { page: p, toc, prev: toc[i - 1], next: toc[i + 1] },
+  }));
+}
+const { page, toc, prev, next } = Astro.props as { page: Page; toc: { slug: string; title: string }[]; prev?: { slug: string; title: string }; next?: { slug: string; title: string } };
+const { Content, frontmatter } = page;
+const href = (slug: string) => (slug === '00-index' ? '/guide/' : `/guide/${slug}/`);
+---
+<Base
+  title={`${frontmatter.title} — دليل استخدام مساعد القاضي`}
+  description={`دليل استخدام برنامج مساعد القاضي: ${frontmatter.title}.`}
+  path={href(frontmatter.slug)}
+>
+  <Nav />
+  <main id="contenu" class="section">
+    <div class="wrap layout">
+      <aside class="toc" aria-label="فهرس الدليل">
+        <p class="toc-title"><Icon name="book" size={18} /> دليل الاستخدام</p>
+        <ol>
+          {toc.map((t) => <li><a href={href(t.slug)} aria-current={t.slug === frontmatter.slug ? 'page' : undefined}>{t.title}</a></li>)}
+        </ol>
+        <a class="btn btn-ghost pdf" href={release.guide.url} download><Icon name="download" size={16} /> الدليل كاملاً PDF</a>
+      </aside>
+      <article class="doc">
+        <Content />
+        <nav class="pager" aria-label="التنقل بين الصفحات">
+          {prev ? <a href={href(prev.slug)}>→ {prev.title}</a> : <span />}
+          {next && <a href={href(next.slug)}>{next.title} ←</a>}
+        </nav>
+      </article>
+    </div>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+  .toc { position: sticky; top: 90px; display: grid; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 16px; }
+  .toc-title { display: flex; gap: 8px; align-items: center; font-weight: 700; }
+  .toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .toc a { display: block; padding: 6px 10px; border-radius: 8px; text-decoration: none; font-size: var(--t-sm); color: var(--ink-2); }
+  .toc a:hover { background: var(--tint); }
+  .toc a[aria-current='page'] { background: var(--accent); color: #fff; }
+  .pdf { min-height: 40px; font-size: var(--t-xs); }
+
+  .doc { max-width: 82ch; display: grid; gap: 14px; }
+  .doc :global(h1) { font-size: var(--t-xl); line-height: 1.3; }
+  .doc :global(h2) { font-size: var(--t-lg); margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .doc :global(h3) { font-size: 1.15rem; margin-top: 10px; }
+  .doc :global(p), .doc :global(li) { color: var(--ink-2); }
+  .doc :global(ul), .doc :global(ol) { margin: 0; padding-inline-start: 24px; display: grid; gap: 6px; }
+  .doc :global(img) { border-radius: var(--radius-m); border: 1px solid var(--line-strong); box-shadow: var(--shadow-window); margin-block: 8px; }
+  .doc :global(blockquote) { margin: 0; padding: 12px 16px; border-radius: 10px; background: var(--gold-tint); border-inline-start: 4px solid var(--gold); }
+  .doc :global(table) { width: 100%; border-collapse: collapse; font-size: var(--t-sm); background: var(--surface); }
+  .doc :global(th), .doc :global(td) { border: 1px solid var(--line); padding: 8px 10px; text-align: start; vertical-align: top; }
+  .doc :global(th) { background: var(--tint); }
+  .doc :global(a) { color: var(--accent-deep); font-weight: 600; }
+  .doc :global(code) { background: var(--tint); padding: 1px 6px; border-radius: 4px; font-family: var(--figures); direction: ltr; unicode-bidi: isolate; }
+  .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .pager a { text-decoration: none; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .toc { position: static; } }
+</style>
