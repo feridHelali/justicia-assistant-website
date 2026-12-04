@@ -42,6 +42,18 @@ export const release = {
   },
 };
 
+// Identité légale du vendeur (extrait RNE du 2026-02-20, carte d'identification fiscale). Données d'entreprise
+// publiques uniquement : jamais de n° de CIN, date de naissance ni adresse personnelle.
+export const company = {
+  legalName: 'ALFA COMPUTERS ET CONSULTINGS',
+  form: 'مؤسسة فردية (شخص طبيعي)',
+  owner: 'فريد بن علي الهلالي',
+  ownerLatin: 'Ferid ben Ali HELALI',
+  rne: '1100616S', // المعرف الوحيد — registre-entreprises.tn
+  taxId: '1100616/S/A/P/000', // المعرف الجبائي، خاضع للأداء على القيمة المضافة
+  address: '4 نهج الميناء، شارع فرحات حشاد، 5100 المهدية، تونس',
+};
+
 export const contact = {
   // واتساب بالصيغة الدولية دون + ولا فراغات (روابط wa.me).
   // Alfa Computers & Consulting — Ferid HELALI (coordonnées publiées à la demande du propriétaire).

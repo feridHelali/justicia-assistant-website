@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { site, contact, whatsappLink, messages, release } from '../config';
+import { site, contact, company, whatsappLink, messages, release } from '../config';
 const year = 2026;
 ---
 <footer class="footer">
@@ -32,6 +32,7 @@ const year = 2026;
   </div>
   <div class="wrap legal">
     <p>© {year} <span class="ltr">{site.publisher}</span> — جميع الحقوق محفوظة. الملكية الفكرية للبرنامج: <span class="ltr">{site.publisher}</span>.</p>
+    <p class="ltr">{company.legalName} · RNE {company.rne} · MF {company.taxId}</p>
     <p><a href="/legal/">البيانات القانونية والخصوصية</a></p>
   </div>
 </footer>

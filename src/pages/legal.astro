@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
-import { site, contact } from '../config';
+import { site, contact, company } from '../config';
 ---
 <Base title="البيانات القانونية والخصوصية — مساعد القاضي" description="ناشر الموقع، الملكية الفكرية، والخصوصية." path="/legal/">
   <Nav />
@@ -11,9 +11,18 @@ import { site, contact } from '../config';
       <h1>البيانات القانونية والخصوصية</h1>
 
       <h2>الناشر والملكية الفكرية</h2>
-      <p>برنامج «مساعد القاضي — <span class="ltr">Justicia Assistant</span>» وهذا الموقع ملك لشركة <strong class="ltr">{site.publisher}</strong> (المهدية، تونس)، التي تحتفظ بكل حقوق الملكية الفكرية عليهما: الشفرة المصدرية، الواجهات، الوثائق، الشعار والنصوص.</p>
+      <p>برنامج «مساعد القاضي — <span class="ltr">Justicia Assistant</span>» وهذا الموقع ملك لـ <strong class="ltr">{site.publisher}</strong>، التي تحتفظ بكل حقوق الملكية الفكرية عليهما: الشفرة المصدرية، الواجهات، الوثائق، الشعار والنصوص.</p>
+      <table class="id">
+        <tbody>
+          <tr><th>الاسم التجاري</th><td class="ltr">{company.legalName}</td></tr>
+          <tr><th>الشكل القانوني</th><td>{company.form} — {company.owner} (<span class="ltr">{company.ownerLatin}</span>)</td></tr>
+          <tr><th>المعرف الوحيد (السجل الوطني للمؤسسات)</th><td class="ltr">{company.rne}</td></tr>
+          <tr><th>المعرف الجبائي</th><td class="ltr">{company.taxId}</td></tr>
+          <tr><th>مقر النشاط</th><td>{company.address}</td></tr>
+          <tr><th>التواصل</th><td><span class="ltr">{contact.phoneDisplay}</span>{contact.email && <> — <span class="ltr">{contact.email}</span></>}</td></tr>
+        </tbody>
+      </table>
       <p>فكرة البرنامج وتأليفه: <strong>{site.author}</strong> (<span class="ltr">{site.authorLatin}</span>).</p>
-      <p>المسؤول: <span class="ltr">{contact.person}</span>. للتواصل: الهاتف وواتساب <span class="ltr">{contact.phoneDisplay}</span>{contact.email && <> — البريد <span class="ltr">{contact.email}</span></>}.</p>
 
       <h2>رخصة الاستعمال</h2>
       <p>يُسمح بتحميل البرنامج وتجربته مجاناً لمدة 30 يوماً. يتطلب الاستعمال بعد ذلك رقماً تسلسلياً تسلّمه <span class="ltr">{site.publisher}</span>. يُمنع بيع البرنامج أو توزيع أرقامه التسلسلية أو تعديله أو تفكيكه دون إذن كتابي.</p>
@@ -36,5 +45,8 @@ import { site, contact } from '../config';
   h1 { font-size: var(--t-xl); }
   h2 { font-size: var(--t-lg); margin-top: 18px; }
   p, li { color: var(--ink-2); }
+  .id { border-collapse: collapse; width: 100%; font-size: var(--t-sm); background: var(--surface); }
+  .id th, .id td { border: 1px solid var(--line); padding: 8px 12px; text-align: start; vertical-align: top; }
+  .id th { background: var(--tint); font-weight: 600; width: 40%; }
   ul { display: grid; gap: 8px; padding-inline-start: 22px; margin: 0; }
 </style>
