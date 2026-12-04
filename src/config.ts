@@ -26,19 +26,19 @@ export const release = {
     url: `${releases}/JusticiaAssistant-Setup.exe`,
     file: 'JusticiaAssistant-Setup.exe',
     sizeLabel: '66 م.ب',
-    sha256: '', // يُملأ عند النشر (Get-FileHash)
+    sha256: 'e7da5a06178edfe5147b20b0a87fb49ff677c840f053138b4b33e938918a237a',
   },
   portable: {
     url: `${releases}/JusticiaAssistant-Portable.zip`,
     file: 'JusticiaAssistant-Portable.zip',
     sizeLabel: '94 م.ب',
-    sha256: '',
+    sha256: 'c082850d986bc0a73b208a87759eed822a194289f3b09babdb1a42d6c8f7d68a',
   },
   guide: {
     url: `${releases}/JusticiaAssistant-Guide.pdf`,
     file: 'JusticiaAssistant-Guide.pdf',
     sizeLabel: '2.7 م.ب',
-    sha256: '',
+    sha256: 'e883d4c0dc50e333af96030f94684fc9fa04c98fab8a361c635e7707c92ec825',
   },
 };
 
