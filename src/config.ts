@@ -44,10 +44,12 @@ export const release = {
 
 export const contact = {
   // واتساب بالصيغة الدولية دون + ولا فراغات (روابط wa.me).
-  whatsapp: '21625577542',
-  phoneDisplay: '+216 25 577 542',
-  phoneHref: '+21625577542',
-  email: '', // TODO: بريد عام للتواصل (مخفي ما دام فارغاً)
+  // Alfa Computers & Consulting — Ferid HELALI (coordonnées publiées à la demande du propriétaire).
+  person: 'Ferid HELALI',
+  whatsapp: '21622457916',
+  phoneDisplay: '+216 22 45 79 16',
+  phoneHref: '+21622457916',
+  email: 'helaliferid@gmail.com',
   hours: '', // TODO: أوقات العمل، مثلاً «من الاثنين إلى السبت، 8:00 – 18:00» (مخفية ما دامت فارغة)
 };
 
@@ -108,6 +110,10 @@ export const team = [
     role: 'صاحب فكرة البرنامج ومؤلفه',
     line: '', // TODO: جملة بكلماته (مخفية ما دامت فارغة)
     photo: '', // TODO: '/team/lazhar.webp' (مربعة، 400 بكسل على الأقل) — يظهر حرف أول بدلها
+    contactName: '',
+    email: 'chadiadem@gmail.com',
+    phoneDisplay: '',
+    phoneHref: '',
   },
   {
     name: 'Alfa Computers & Consulting',
@@ -115,5 +121,9 @@ export const team = [
     role: 'التطوير والملكية الفكرية والدعم',
     line: 'نطوّر البرنامج ونرافق مستعمليه في التثبيت والتفعيل والتحديث.',
     photo: '',
+    contactName: 'Ferid HELALI',
+    email: 'helaliferid@gmail.com',
+    phoneDisplay: '+216 22 45 79 16',
+    phoneHref: '+21622457916',
   },
 ];

@@ -23,6 +23,8 @@ import { contact, whatsappLink, messages } from '../config';
           <p>تفضّل الحديث مباشرة؟</p>
           <a class="btn btn-wa" href={whatsappLink(messages.general)} target="_blank" rel="noopener"><Icon name="whatsapp" size={18} class="wa-dot" /> واتساب</a>
           <a class="btn btn-ghost" href={`tel:${contact.phoneHref}`}><Icon name="phone" size={18} /> <span class="ltr">{contact.phoneDisplay}</span></a>
+          {contact.email && <a class="btn btn-ghost" href={`mailto:${contact.email}`}><Icon name="mail" size={18} /> <span class="ltr">{contact.email}</span></a>}
+          <p class="who">Alfa Computers &amp; Consulting — <span class="ltr">{contact.person}</span></p>
         </div>
       </div>
       <FeedbackForm />
@@ -41,5 +43,6 @@ import { contact, whatsappLink, messages } from '../config';
   li :global(svg) { color: var(--accent); }
   .direct { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
   .direct p { flex-basis: 100%; color: var(--muted); font-size: var(--t-sm); }
+  .direct .who { margin-top: 4px; }
   @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
 </style>
