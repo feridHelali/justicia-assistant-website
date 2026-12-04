@@ -1,103 +1,198 @@
 ---
+// Hero : l'écran de démarrage du logiciel (dégradé #0F172A → #1E293B → #0C4A6E, balance bleu ciel #38BDF8)
+// devient l'illustration. Le logo réel au centre, entouré de cartes qui montrent ce que fait le programme.
 import Icon from './Icon.astro';
 import { release, offer, whatsappLink, messages } from '../config';
-const rows = [
-  { n: 1, num: '24817', parties: 'شركة النور ضد محمد الصغير', last: 'جلسة أولى', decision: 'تأخير — لتبادل التقارير' },
-  { n: 2, num: '24903', parties: 'الحبيب العياري ضد سامي بن صالح', last: 'جلسة أولى', decision: 'حجز — 23/12/2026' },
-  { n: 3, num: '25011', parties: 'فاطمة الزهراء ضد مصنع الجنوب', last: 'تأخير: للاطلاع والرد', decision: '' },
-  { n: 4, num: '25120', parties: 'ورثة علي القاسمي ضد بلدية الساحل', last: 'جلسة أولى', decision: '' },
-];
 ---
-<section class="hero">
+<section class="hero" aria-labelledby="hero-title">
+  <div class="grid-bg" aria-hidden="true"></div>
   <div class="wrap hero-grid">
     <div class="copy">
-      <span class="badge"><Icon name="star" size={14} /> {offer.promo}: <s class="ltr">{offer.priceRegularTtc}</s> <strong class="ltr">{offer.priceTtc} {offer.currency}</strong></span>
-      <h1>جدول الجلسة جاهز للطباعة، والتأخير يُسجَّل بضغطة <span class="key ltr">F2</span></h1>
+      <p class="eyebrow-pill">
+        <span class="dot" aria-hidden="true"></span>
+        إصدار {release.stage} · <strong>خصم {offer.discount}</strong> للمستخدمين الأوائل
+      </p>
+      <h1 id="hero-title">
+        رول الجلسة جاهز للطباعة،<br />
+        والتأخير يُسجَّل بضغطة <kbd class="ltr">F2</kbd>
+      </h1>
       <p class="lead">
-        <strong>مساعد القاضي</strong> برنامج مكتبي يساعد القاضي وكاتب الجلسة على متابعة ملفات القضايا، وإعداد جداول الجلسات،
-        وتسجيل القرارات، وطباعة الوثائق الرسمية — على حاسوبك، دون إنترنت.
+        <strong>مساعد القاضي</strong> برنامج مكتبي صُمّم للقاضي وكاتب الجلسة في المحاكم التونسية: ملفات القضايا،
+        جداول الجلسات، القرارات، وتسع وثائق رسمية — على حاسوبك، دون إنترنت.
       </p>
       <div class="ctas">
-        <a class="btn btn-primary btn-lg" href="/download/">
+        <a class="btn btn-sky btn-lg" href="/download/">
           <Icon name="download" size={20} />
-          <span>تحميل البرنامج <span class="btn-meta">Windows · {release.setup.sizeLabel} · تجربة مجانية 30 يوماً</span></span>
+          <span>جرّبه مجاناً 30 يوماً <span class="btn-meta">Windows · {release.setup.sizeLabel}</span></span>
         </a>
-        <a class="btn btn-wa btn-lg" href={whatsappLink(messages.general)} target="_blank" rel="noopener">
-          <Icon name="whatsapp" size={20} class="wa-dot" /> اسألنا على واتساب
+        <a class="btn btn-glass btn-lg" href={whatsappLink(messages.general)} target="_blank" rel="noopener">
+          <Icon name="whatsapp" size={20} /> اسألنا على واتساب
         </a>
       </div>
-      <ul class="trust">
-        <li><Icon name="offline" size={18} /> يعمل دون إنترنت</li>
-        <li><Icon name="lock" size={18} /> بياناتك على حاسوبك فقط</li>
-        <li><Icon name="key" size={18} /> تفعيل نهائي برقم تسلسلي</li>
-      </ul>
+      <p class="price">
+        الرخصة الدائمة: <s class="ltr">{offer.priceRegularTtc}</s>
+        <strong class="ltr">{offer.priceTtc} {offer.currency}</strong> <span>شاملة للأداءات</span>
+      </p>
     </div>
 
-    <figure class="roll" aria-label="نموذج لرول جلسة يطبعه البرنامج (بيانات وهمية)">
-      <div class="paper">
-        <header>
-          <p class="court">المحكمة الابتدائية <span class="muted">(نموذج)</span></p>
-          <p class="chamber">الدائرة المدنية الأولى</p>
-          <h2>رول جلسة يوم الأربعاء <span class="ltr">09/12/2026</span></h2>
-        </header>
-        <table>
-          <thead><tr><th>ع/ر</th><th>عدد القضية</th><th>الأطراف</th><th>آخر إجراء</th><th>القرار</th></tr></thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr>
-                <td class="ltr">{r.n}</td>
-                <td class="figures">{r.num}</td>
-                <td>{r.parties}</td>
-                <td class="muted">{r.last}</td>
-                <td class:list={['decision', { empty: !r.decision }]}>{r.decision}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <footer>
-          <span>صفحة 1 من 1</span>
-          <span class="stamp" aria-hidden="true"><Icon name="scale" size={30} /></span>
-        </footer>
+    <figure class="art" aria-label="شعار مساعد القاضي وأبرز وظائفه">
+      <div class="stage">
+        <span class="ring r1" aria-hidden="true"></span>
+        <span class="ring r2" aria-hidden="true"></span>
+        <span class="ring r3" aria-hidden="true"></span>
+        <span class="halo" aria-hidden="true"></span>
+        <img class="logo" src="/brand/icon-512.png" alt="شعار مساعد القاضي: ميزان العدالة" width="512" height="512" fetchpriority="high" />
+
+        <div class="card c-today float-a">
+          <span class="c-ic"><Icon name="calendar" size={18} /></span>
+          <div>
+            <p class="c-title">جلسة اليوم</p>
+            <p class="c-sub"><span class="ltr">4</span> قضايا · <span class="ltr">3</span> أُنجزت</p>
+            <span class="bar" aria-hidden="true"><span></span></span>
+          </div>
+        </div>
+
+        <div class="card c-f2 float-b">
+          <kbd class="ltr">F2</kbd>
+          <div>
+            <p class="c-title">تأخير — للاطلاع والرد</p>
+            <p class="c-sub">الجلسة القادمة <span class="ltr">06/01/2027</span></p>
+          </div>
+        </div>
+
+        <div class="card c-pdf float-c">
+          <span class="c-ic green"><Icon name="printer" size={18} /></span>
+          <div>
+            <p class="c-title">رول الجلسة</p>
+            <p class="c-sub">جاهز للطباعة · <span class="ltr">PDF</span></p>
+          </div>
+        </div>
+
+        <div class="card c-lock float-a">
+          <span class="c-ic"><Icon name="lock" size={16} /></span>
+          <p class="c-title">بياناتك على حاسوبك فقط</p>
+        </div>
       </div>
-      <figcaption>نموذج من «رول الجلسة» كما يطبعه البرنامج — الأسماء وهمية.</figcaption>
+      <figcaption class="wordmark">
+        <span class="ar">مساعد القاضي</span>
+        <span class="lat ltr">Justicia Assistant</span>
+      </figcaption>
     </figure>
   </div>
+
+  <ul class="wrap trust" aria-label="مزايا أساسية">
+    <li><Icon name="offline" size={18} /> يعمل دون إنترنت</li>
+    <li><Icon name="users" size={18} /> القاضي وكاتب الجلسة</li>
+    <li><Icon name="printer" size={18} /> تسع وثائق رسمية</li>
+    <li><Icon name="key" size={18} /> تفعيل نهائي برقم تسلسلي</li>
+  </ul>
 </section>
 
 <style>
-  .hero { padding-block: clamp(40px, 6vw, 88px) clamp(48px, 7vw, 96px); background:
-    radial-gradient(1200px 400px at 85% -10%, rgba(183, 134, 43, .12), transparent 60%),
-    radial-gradient(900px 380px at 10% 0%, rgba(180, 35, 42, .08), transparent 60%); }
-  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(32px, 5vw, 64px); align-items: center; }
-  .copy { display: grid; gap: 22px; justify-items: start; }
-  h1 { font-size: var(--t-2xl); line-height: 1.25; font-weight: 700; }
-  .key { display: inline-block; font: 600 0.55em/1 var(--figures); padding: .3em .5em; border-radius: 8px; background: var(--slate); color: #fff; vertical-align: .35em; box-shadow: 0 3px 0 #0f172a; }
-  .lead { font-size: var(--t-lg); color: var(--ink-2); max-width: 54ch; line-height: 1.8; }
-  .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
-  .ctas .btn-primary > span { display: grid; text-align: start; }
-  .trust { display: flex; flex-wrap: wrap; gap: 10px 22px; list-style: none; margin: 0; padding: 0; color: var(--ink-2); font-size: var(--t-sm); }
-  .trust li { display: inline-flex; align-items: center; gap: 8px; }
-  .trust :global(svg) { color: var(--green); }
-
-  .roll { margin: 0; display: grid; gap: 10px; }
-  .paper {
-    background: #fff; border-radius: 6px; padding: clamp(18px, 2.5vw, 30px); border: 1px solid var(--line-strong);
-    box-shadow: var(--shadow-window); transform: rotate(-1.2deg); position: relative;
+  .hero {
+    position: relative; overflow: hidden; color: #e2e8f0;
+    background:
+      radial-gradient(700px 420px at 22% 38%, rgba(56, 189, 248, .22), transparent 65%),
+      radial-gradient(900px 500px at 100% 0%, rgba(2, 132, 199, .18), transparent 60%),
+      var(--splash);
+    padding-block: clamp(44px, 6vw, 84px) 0;
   }
-  .paper::before { content: ''; position: absolute; inset: 8px -8px -8px 8px; background: #fff; border: 1px solid var(--line); border-radius: 6px; z-index: -1; transform: rotate(2deg); }
-  .paper header { text-align: center; display: grid; gap: 2px; margin-bottom: 14px; border-bottom: 2px double var(--line-strong); padding-bottom: 12px; }
-  .court { font: 700 1.05rem/1.5 var(--display); }
-  .chamber { font-size: var(--t-sm); color: var(--ink-2); }
-  .paper h2 { font-size: 1.35rem; margin-top: 6px; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-  th, td { border: 1px solid var(--line-strong); padding: 7px 6px; text-align: start; vertical-align: top; }
-  th { background: var(--tint); font-weight: 600; }
-  .muted { color: var(--muted); }
-  .decision { font-weight: 600; color: var(--accent-deep); }
-  .decision.empty { background: repeating-linear-gradient(0deg, transparent 0 17px, #e2e8f0 17px 18px); }
-  .paper footer { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: var(--t-xs); color: var(--muted); }
-  .stamp { color: var(--accent); opacity: .7; border: 2px solid currentColor; border-radius: 50%; width: 54px; height: 54px; display: grid; place-items: center; transform: rotate(-14deg); }
-  figcaption { font-size: var(--t-xs); color: var(--muted); text-align: center; }
-  @media (max-width: 920px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } .paper { transform: none; } }
-  @media (max-width: 520px) { th:nth-child(4), td:nth-child(4) { display: none; } }
+  .grid-bg {
+    position: absolute; inset: 0; pointer-events: none; opacity: .35;
+    background-image: linear-gradient(rgba(148, 163, 184, .12) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 163, 184, .12) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse at 30% 40%, #000 20%, transparent 70%);
+  }
+  .hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+
+  .copy { display: grid; gap: 22px; justify-items: start; }
+  .eyebrow-pill {
+    display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 999px; font-size: var(--t-sm);
+    background: rgba(56, 189, 248, .12); border: 1px solid rgba(56, 189, 248, .35); color: #bae6fd;
+  }
+  .eyebrow-pill strong { color: #fff; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sky); box-shadow: 0 0 0 4px rgba(56, 189, 248, .25); }
+  h1 { font-size: var(--t-2xl); line-height: 1.3; font-weight: 700; color: #fff; }
+  h1 kbd {
+    display: inline-block; font: 600 .55em/1 var(--figures); padding: .32em .55em; border-radius: 10px; vertical-align: .3em;
+    color: #0f172a; background: linear-gradient(180deg, #e0f2fe, #7dd3fc); box-shadow: 0 4px 0 #0369a1, 0 10px 24px -6px rgba(56, 189, 248, .6);
+  }
+  .lead { font-size: var(--t-lg); color: #cbd5e1; max-width: 54ch; line-height: 1.85; }
+  .lead strong { color: #fff; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .ctas .btn-sky > span { display: grid; text-align: start; }
+  .btn-sky { background: var(--sky); color: #0f172a; box-shadow: 0 14px 30px -12px rgba(56, 189, 248, .7); }
+  .btn-sky:hover { background: #7dd3fc; }
+  .btn-sky :global(.btn-meta) { color: #0c4a6e; }
+  .btn-glass { background: rgba(255, 255, 255, .06); color: #fff; border-color: rgba(255, 255, 255, .22); }
+  .btn-glass:hover { background: rgba(255, 255, 255, .12); border-color: #25d366; }
+  .price { font-size: var(--t-sm); color: #94a3b8; display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+  .price s { color: #64748b; }
+  .price strong { color: #fff; font: 700 1.15rem/1 var(--figures); }
+
+  .art { margin: 0; display: grid; justify-items: center; gap: 18px; }
+  .stage { position: relative; width: min(100%, 480px); aspect-ratio: 1; display: grid; place-items: center; }
+  .ring { position: absolute; border-radius: 50%; border: 1px solid rgba(56, 189, 248, .22); }
+  .r1 { inset: 14%; }
+  .r2 { inset: 3%; border-style: dashed; border-color: rgba(56, 189, 248, .16); }
+  .r3 { inset: 25%; border-color: rgba(56, 189, 248, .35); }
+  .halo { position: absolute; inset: 24%; border-radius: 50%; background: radial-gradient(circle, rgba(56, 189, 248, .55), rgba(2, 132, 199, .1) 60%, transparent 72%); filter: blur(18px); }
+  .logo {
+    position: relative; width: 46%; height: auto; border-radius: 22%;
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, .35), 0 30px 70px -20px rgba(0, 0, 0, .8), 0 0 60px rgba(56, 189, 248, .35);
+  }
+
+  .card {
+    position: absolute; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; text-align: start;
+    background: rgba(15, 23, 42, .78); border: 1px solid rgba(148, 163, 184, .28); backdrop-filter: blur(8px);
+    box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .8); color: #e2e8f0;
+  }
+  .card p { margin: 0; }
+  .c-title { font-weight: 600; font-size: .86rem; color: #fff; white-space: nowrap; }
+  .c-sub { font-size: .76rem; color: #94a3b8; white-space: nowrap; }
+  .c-ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(56, 189, 248, .16); color: var(--sky); flex: none; }
+  .c-ic.green { background: rgba(22, 163, 74, .18); color: #4ade80; }
+  .bar { display: block; margin-top: 6px; height: 5px; width: 120px; border-radius: 3px; background: rgba(148, 163, 184, .25); overflow: hidden; }
+  .bar span { display: block; height: 100%; width: 75%; background: linear-gradient(90deg, #38bdf8, #16a34a); border-radius: 3px; }
+  .c-f2 kbd { font: 700 .8rem/1 var(--figures); padding: 8px 9px; border-radius: 8px; color: #fff; background: var(--decision); box-shadow: 0 3px 0 #991b1b; }
+  .c-f2 { border-color: rgba(220, 38, 38, .45); }
+  /* Le logo occupe 27 % → 73 % de la scène : les cartes restent autour, jamais dessus. */
+  .c-today { inset-block-start: 5%; inset-inline-end: 0; }
+  .c-lock { inset-block-start: 9%; inset-inline-start: 6%; padding: 8px 12px; }
+  .c-f2 { inset-block-start: 44%; inset-inline-start: -16%; }
+  .c-pdf { inset-block-end: 6%; inset-inline-end: -2%; }
+
+  .wordmark { display: grid; justify-items: center; gap: 2px; }
+  .wordmark .ar { font: 700 1.9rem/1.2 var(--display); color: #fff; }
+  .wordmark .lat { font: 500 .8rem/1 var(--figures); letter-spacing: .25em; text-transform: uppercase; color: var(--sky); }
+
+  .trust {
+    position: relative; list-style: none; margin-top: clamp(36px, 5vw, 64px); padding-block: 18px; display: flex; flex-wrap: wrap;
+    justify-content: space-between; gap: 12px 24px; border-top: 1px solid rgba(148, 163, 184, .2); font-size: var(--t-sm); color: #cbd5e1;
+  }
+  .trust li { display: inline-flex; align-items: center; gap: 8px; }
+  .trust :global(svg) { color: var(--sky); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .float-a { animation: float 7s ease-in-out infinite; }
+    .float-b { animation: float 8s ease-in-out -2s infinite; }
+    .float-c { animation: float 9s ease-in-out -4s infinite; }
+    .r2 { animation: spin 90s linear infinite; }
+    .halo { animation: breathe 6s ease-in-out infinite; }
+  }
+  @keyframes float { 50% { transform: translateY(-10px); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes breathe { 50% { opacity: .65; transform: scale(1.06); } }
+
+  @media (max-width: 960px) {
+    .hero-grid { grid-template-columns: minmax(0, 1fr); }
+    .c-f2 { inset-inline-start: 0; inset-block-start: auto; inset-block-end: 22%; }
+    .stage { width: min(100%, 400px); }
+  }
+  @media (max-width: 560px) {
+    .c-f2 { inset-block-start: auto; inset-block-end: 3%; inset-inline-start: 0; }
+    .c-today { inset-block-start: 3%; }
+    .c-pdf, .c-lock, .r2 { display: none; }
+    .trust { justify-content: flex-start; }
+  }
 </style>

@@ -1,4 +1,5 @@
-/* مساعد القاضي — الموقع. ألوان البرنامج نفسه (الشريط الجانبي الأردوازي، الأحمر النشط، أخضر «تفعيل»، شريط التجربة الكهرماني).
+/* مساعد القاضي — الموقع. ألوان البرنامج نفسه: شاشة البداية الداكنة (#0F172A → #1E293B → #0C4A6E)، أزرق الميزان السماوي
+   (#38BDF8 / #0284C7) للأفعال، الأحمر للقرارات فقط، الأخضر للتأكيد، الكهرماني لشريط التجربة.
    المبدأ: الصفحة تتكلم بأشياء المهنة (رول الجلسة، الإجراءات، الختم). لحظة واحدة لافتة (الرول في الأعلى)، والباقي هادئ.
    الاتجاه: عربي من اليمين إلى اليسار — نستعمل الخصائص المنطقية (inline-start / inline-end) لا left / right. */
 
@@ -7,11 +8,16 @@
   --slate: #1e293b;
   --slate-2: #334155;
   --slate-3: #475569;
-  --accent: #b4232a;        /* العنصر النشط في الشريط الجانبي */
-  --accent-deep: #8f1b21;
-  --accent-tint: #fbeaea;
-  --gold: #b7862b;          /* لمسة «الميزان» */
-  --gold-tint: #fbf3e2;
+  --navy: #0f172a;
+  --ocean: #0c4a6e;
+  --accent: #0284c7;        /* أزرار البرنامج */
+  --accent-deep: #0369a1;
+  --accent-tint: #e0f2fe;
+  --sky: #38bdf8;           /* لون الميزان في الشعار */
+  --gold: #38bdf8;          /* (اسم قديم) لمسة الميزان */
+  --gold-tint: #f0f9ff;
+  --decision: #dc2626;      /* القرارات (تأخير، حجز) كما في البرنامج */
+  --splash: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0c4a6e 100%);
   --green: #16a34a;
   --green-deep: #15803d;
   --amber: #f59e0b;
@@ -29,7 +35,7 @@
   --line: #e2e8f0;
   --line-strong: #cbd5e1;
   --tint: #eef2f7;
-  --brand-gradient: linear-gradient(270deg, #b4232a, #b7862b);
+  --brand-gradient: linear-gradient(270deg, #38bdf8, #0284c7);
 
   /* typographie */
   --display: 'Amiri', 'Traditional Arabic', 'IBM Plex Sans Arabic', serif;
@@ -142,7 +148,7 @@ h3 { font-size: var(--t-lg); line-height: 1.4; font-weight: 700; }
   background: #fff; color: var(--ink); font: 400 var(--t-md)/1.5 var(--body);
 }
 textarea.input { min-height: 140px; resize: vertical; }
-.input:focus { outline: 3px solid rgba(180, 35, 42, .25); border-color: var(--accent); }
+.input:focus { outline: 3px solid rgba(2, 132, 199, .25); border-color: var(--accent); }
 
 .badge {
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
